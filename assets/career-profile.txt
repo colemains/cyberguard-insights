@@ -1,0 +1,17 @@
+COLE MAINS — PUBLIC CAREER SNAPSHOT
+CyberGuard Insights | https://colemains.github.io/cyberguard-insights/
+
+Focus: applied AI systems, cybersecurity, and independent research.
+Current role: AI Support Specialist
+Background: cloud security operations and computer science.
+Education: bachelor's degree in Cybersecurity (in progress); associate degree in Computer Science.
+
+Selected research directions:
+- Digital DNA / DataTrace: verifiable identity and data custody (research prototype)
+- Dream 1: non-invasive neural sensing and adaptive interfaces (research direction)
+- Agent orchestration: modular AI coordination and scoped oversight (architecture exploration)
+- Rework Lab: model handoffs and AI work reuse (experimental lab)
+
+GitHub: https://github.com/colemains
+
+This is an abbreviated career snapshot, not a full or verified formal resume.

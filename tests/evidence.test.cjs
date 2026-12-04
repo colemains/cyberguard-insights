@@ -1,0 +1,28 @@
+const assert = require('node:assert/strict');
+const {webcrypto:{subtle}} = require('node:crypto');
+const {generate,scenario,verify,runExperiment} = require('../assets/evidence.js');
+(async () => {
+ const intact=await runExperiment(subtle,'intact');
+ assert.equal(intact.verification.valid,true);
+ assert.equal(intact.verification.verified,3);
+ assert.equal(intact.publicKey.d,undefined,'private key must never export');
+ const tampered=await runExperiment(subtle,'tampered');
+ assert.equal(tampered.verification.valid,false);
+ assert.equal(tampered.verification.verified,1);
+ assert.equal(tampered.verification.checks[1].signatureValid,false);
+ assert.equal(tampered.verification.checks[1].digestValid,false);
+ assert.equal(tampered.verification.checks[2].linkValid,false);
+ const missing=await runExperiment(subtle,'missing');
+ assert.equal(missing.verification.valid,false);
+ assert.equal(missing.verification.countValid,false);
+ assert.equal(missing.verification.checks[1].linkValid,false);
+ const a=await generate(subtle), b=await generate(subtle);
+ assert.equal((await verify(subtle,a.records,b.publicKey,a.checkpoint)).valid,false,'wrong key');
+ assert.equal((await verify(subtle,a.records.slice(0,2),a.publicKey,a.checkpoint)).valid,false,'truncated chain');
+ assert.equal((await verify(subtle,[a.records[0],a.records[2],a.records[1]],a.publicKey,a.checkpoint)).valid,false,'reordered chain');
+ assert.equal((await verify(subtle,[],a.publicKey,a.checkpoint)).valid,false,'empty chain');
+ assert.equal((await verify(subtle,a.records,a.publicKey,{...a.checkpoint,head:'0'.repeat(64)})).valid,false,'wrong checkpoint');
+ assert.equal(scenario(a.records,'tampered')[1].actor,'unknown-party');
+ assert.equal(a.records[1].actor,'transit-lab','scenario must not mutate canonical chain');
+ console.log('PASS: intact, tampered, missing, wrong key, truncated, reordered, empty, wrong checkpoint, no private key exported, original records unchanged.');
+})().catch(e=>{console.error(e);process.exitCode=1});
